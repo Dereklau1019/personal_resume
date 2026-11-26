@@ -1,10 +1,10 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
   Braces,
   Check,
-  ChevronRight,
+  ChevronDown,
   CloudCog,
   Code2,
   Database,
@@ -17,13 +17,14 @@ import {
   Menu,
   MousePointer2,
   Network,
+  Search,
   Send,
   ServerCog,
   Sparkles,
   Terminal,
   X,
 } from "lucide-react";
-import { projects } from "./data/projects";
+import { projectSectors, projects } from "./data/projects";
 import { otherTechnologies, skillGroups } from "./data/skills";
 import aboutPhoto from "./images/about-photo.jpg";
 import "./styles/Root.scss";
@@ -104,10 +105,19 @@ const timeline = [
   },
 ];
 
+
+const formatLevel = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
+
+const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [formState, setFormState] = useState<"idle" | "sending" | "sent">("idle");
+  const [projectQuery, setProjectQuery] = useState("");
+  const [activeSector, setActiveSector] = useState("All");
+  const [openProject, setOpenProject] = useState<string | null>(null);
+  const [openSkills, setOpenSkills] = useState<string[]>([skillGroups[0]?.name ?? "Frontend Technologies"]);
 
   useEffect(() => {
     document.title = "Derek Lau | Full-stack developer";
@@ -147,11 +157,64 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isMenuOpen]);
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormState("sending");
     window.setTimeout(() => setFormState("sent"), 650);
   };
+
+  const normalizedQuery = projectQuery.trim().toLowerCase();
+  const visibleProjects = useMemo(
+    () =>
+      projects.filter((project) => {
+        if (activeSector !== "All" && project.sector !== activeSector) {
+          return false;
+        }
+
+        if (!normalizedQuery) {
+          return true;
+        }
+
+        return [
+          project.shortName,
+          project.fullName,
+          project.nameZh,
+          project.category,
+          project.sector,
+          project.summary,
+          ...project.highlights,
+          ...project.technologies,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(normalizedQuery);
+      }),
+    [activeSector, normalizedQuery],
+  );
+  const expandedProject = visibleProjects.some((project) => project.shortName === openProject) ? openProject : null;
+  const filtersActive = Boolean(projectQuery.trim()) || activeSector !== "All";
+
 
   return (
     <div className="site-shell">
@@ -262,7 +325,7 @@ function App() {
             </div>
             <div className="about-aside reveal reveal-delay-1">
               <div className="stat-row"><strong>06<span>+</span></strong><span>years building<br />digital solutions</span></div>
-              <div className="stat-row"><strong>09<span>+</span></strong><span>enterprise teams<br />supported</span></div>
+              <div className="stat-row"><strong>13</strong><span>enterprise teams<br />supported</span></div>
               <div className="stat-row"><strong>01</strong><span>mindset: make<br />it useful</span></div>
             </div>
           </div>
@@ -301,13 +364,59 @@ function App() {
               })}
             </div>
           </div>
-          <div className="skill-groups reveal">
-            {skillGroups.map((group) => (
-              <div className="skill-group" key={group.name}>
-                <span className="skill-group-title">{group.name}</span>
-                <div className="skill-pills">{group.skillArr.map((skill) => <span key={skill.name}>{skill.name}</span>)}</div>
-              </div>
-            ))}
+          <div className="skill-accordion-list reveal">
+            {skillGroups.map((group) => {
+              const isOpen = openSkills.includes(group.name);
+              const panelId = `skill-panel-${slugify(group.name)}`;
+              const preview = group.skillArr.slice(0, 3).map((skill) => skill.name).join(" / ");
+
+              return (
+                <div className={`skill-accordion ${isOpen ? "is-open" : ""}`} key={group.name}>
+                  <button
+                    className="skill-toggle"
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenSkills((current) => (
+                      current.includes(group.name)
+                        ? current.filter((name) => name !== group.name)
+                        : [...current, group.name]
+                    ))}
+                  >
+                    <span className="skill-toggle-title">{group.name}</span>
+                    <span className="skill-toggle-meta">
+                      <span className="skill-preview">{preview}</span>
+                      <span>{group.skillArr.length} skills</span>
+                      <ChevronDown size={16} aria-hidden="true" />
+                    </span>
+                  </button>
+                  <div className={`accordion-panel ${isOpen ? "is-open" : ""}`} id={panelId}>
+                    <div className="accordion-panel-inner">
+                      <div className="skill-panel-body" aria-hidden={!isOpen}>
+                        {group.skillArr.map((skill) => (
+                          <div className="skill-meter" key={skill.name}>
+                            <div className="skill-meter-label">
+                              <span>{skill.name}</span>
+                              <span>{formatLevel(skill.value)}/10</span>
+                            </div>
+                            <div
+                              className="skill-meter-track"
+                              role="meter"
+                              aria-valuemin={0}
+                              aria-valuemax={10}
+                              aria-valuenow={skill.value}
+                              aria-label={`${skill.name} proficiency`}
+                            >
+                              <span style={{ width: `${skill.value * 10}%` }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
           <div className="other-tools"><span>Also comfortable with</span>{otherTechnologies.slice(0, 6).map((technology) => <span className="tool-chip" key={technology.name}>{technology.name}</span>)}</div>
         </section>
@@ -341,27 +450,130 @@ function App() {
             <div className="section-label"><span>04</span> Selected work</div>
             <div>
               <h2>Work that makes<br /><em>an impact.</em></h2>
-              <p className="heading-copy">A selection of organisations and systems I have helped shape through development, support and delivery.</p>
+              <p className="heading-copy">Organisations and systems I have helped shape. Search or filter the list, then open one for the focus and stack.</p>
             </div>
           </div>
-          <div className="project-grid">
-            {projects.map((project, index) => (
-              <article className={`project-card reveal reveal-delay-${(index % 3) + 1}`} key={project.shortName}>
-                <div className="project-visual">
-                  <span className="project-index">0{index + 1}</span>
-                  <img src={project.logoUrl} alt={`${project.shortName} logo`} />
-                  <span className="project-arrow"><ArrowUpRight size={20} /></span>
-                </div>
-                <div className="project-body">
-                  <div className="project-meta"><span>{project.category}</span><span>2021 - 25</span></div>
-                  <h3>{project.shortName}</h3>
-                  <p>{project.summary}</p>
-                  <div className="tag-list">{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>
-                  <a className="project-link" href={project.officialWebsite} target="_blank" rel="noreferrer">Visit organisation <ChevronRight size={15} /></a>
-                </div>
-              </article>
-            ))}
+
+          <div className="project-toolbar reveal">
+            <label className="project-search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="search"
+                value={projectQuery}
+                onChange={(event) => setProjectQuery(event.target.value)}
+                placeholder="Search by name, tool or sector"
+                aria-label="Search organisations"
+              />
+              {projectQuery && (
+                <button type="button" onClick={() => setProjectQuery("")} aria-label="Clear search">
+                  <X size={14} />
+                </button>
+              )}
+            </label>
+
+            <div className="sector-filters" role="toolbar" aria-label="Filter organisations by sector">
+              {["All", ...projectSectors].map((sector) => {
+                const count = sector === "All" ? projects.length : projects.filter((project) => project.sector === sector).length;
+                return (
+                  <button
+                    className={activeSector === sector ? "is-active" : ""}
+                    type="button"
+                    aria-pressed={activeSector === sector}
+                    key={sector}
+                    onClick={() => setActiveSector(sector)}
+                  >
+                    {sector}
+                    <span>{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="project-status">
+              <p className="project-count" aria-live="polite">Showing {visibleProjects.length} of {projects.length}</p>
+              {filtersActive && (
+                <button
+                  className="filter-reset"
+                  type="button"
+                  onClick={() => {
+                    setProjectQuery("");
+                    setActiveSector("All");
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
           </div>
+
+          <div className="project-list">
+            {visibleProjects.map((project) => {
+              const isOpen = expandedProject === project.shortName;
+              const panelId = `project-panel-${slugify(project.shortName)}`;
+              const catalogueIndex = projects.findIndex((item) => item.shortName === project.shortName);
+
+              return (
+                <article className={`project-accordion ${isOpen ? "is-open" : ""}`} key={project.shortName}>
+                  <button
+                    className="project-toggle"
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenProject((current) => (current === project.shortName ? null : project.shortName))}
+                  >
+                    <span className="project-index">{String(catalogueIndex + 1).padStart(2, "0")}</span>
+                    <span className={`project-logo ${project.logoSurface === "ink" ? "is-ink" : ""}`}>
+                      <img src={project.logoUrl} alt="" />
+                    </span>
+                    <span className="project-copy">
+                      <span className="project-meta"><span>{project.category}</span><span>{project.sector}</span></span>
+                      <h3>{project.shortName}</h3>
+                      <p className="project-names">{project.fullName} · {project.nameZh}</p>
+                      <p className="project-summary">{project.summary}</p>
+                    </span>
+                    <span className="project-chevron" aria-hidden="true"><ChevronDown size={18} /></span>
+                  </button>
+                  <div className={`accordion-panel ${isOpen ? "is-open" : ""}`} id={panelId}>
+                    <div className="accordion-panel-inner">
+                      <div className="project-detail" aria-hidden={!isOpen}>
+                        <div className="project-detail-body">
+                          <ul className="project-highlights">
+                            {project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                          </ul>
+                          <div className="tag-list">{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>
+                          <a
+                            className="project-link"
+                            href={project.officialWebsite}
+                            target="_blank"
+                            rel="noreferrer"
+                            tabIndex={isOpen ? undefined : -1}
+                          >
+                            Visit organisation <ArrowUpRight size={15} />
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {visibleProjects.length === 0 && (
+            <div className="project-empty">
+              <p>No organisations match that search.</p>
+              <button
+                className="filter-reset"
+                type="button"
+                onClick={() => {
+                  setProjectQuery("");
+                  setActiveSector("All");
+                }}
+              >
+                Show all organisations
+              </button>
+            </div>
+          )}
         </section>
 
         <section className="contact-section section-frame" id="contact" data-section>

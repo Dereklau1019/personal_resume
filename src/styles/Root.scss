@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
 
 :root {
-  font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Manrope", "Helvetica Neue", Arial, "PingFang HK", "Microsoft JhengHei", sans-serif;
   color: #f3f0e8;
   background: #101312;
   font-synthesis: none;
@@ -28,7 +28,14 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 110px;
   background: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -62,6 +69,15 @@ a {
 
 button {
   border: 0;
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
 }
 
 img {
