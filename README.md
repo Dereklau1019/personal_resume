@@ -1,3 +1,18 @@
+# Derek Lau Resume
+
+Vite + React 個人簡歷網站。推上 `main` 後，GitHub Actions 會自動建置並部署到 GitHub Pages。
+
+網站：https://dereklau1019.github.io/personal_resume/
+
+## 部署
+
+1. 在 GitHub 倉庫打開 **Settings → Pages**。
+2. **Build and deployment → Source** 選 **GitHub Actions**。
+3. 把這個改動 commit 並 push 到 `main`。workflow `.github/workflows/deploy.yml` 會執行 `npm ci` 與 `npm run build`，再把 `dist/` 發佈到 Pages。
+4. 也可以在 **Actions** 分頁手動執行 **Deploy to GitHub Pages**。
+
+本地開發仍然使用根路徑 `/`。只有在 GitHub Actions 裡，Vite `base` 才會設成 `/personal_resume/`。
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
