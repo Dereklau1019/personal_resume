@@ -1298,6 +1298,52 @@
   background: var(--ink-soft);
 }
 
+.contact-whatsapp {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 420px;
+}
+
+.whatsapp-kicker {
+  margin: 0;
+  color: var(--paper-muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.whatsapp-number {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--paper);
+  font-size: 22px;
+  letter-spacing: 0.01em;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.whatsapp-number:hover {
+  border-bottom-color: var(--gold);
+  color: var(--gold);
+}
+
+.whatsapp-copy {
+  max-width: 320px;
+  margin: 22px 0 0;
+  color: var(--paper-dim);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.contact-whatsapp .form-button {
+  margin-top: 36px;
+}
+
+
 .form-row {
   display: grid;
   gap: 10px;
@@ -1402,4 +1448,65 @@
   .skill-meter-track span {
     transition: none;
   }
+}
+
+html[data-pdf-export] {
+  scroll-behavior: auto;
+}
+
+html[data-pdf-export] .site-shell {
+  overflow: visible;
+}
+
+html[data-pdf-export] .site-header {
+  position: static;
+  left: auto;
+  width: min(100% - 96px, 1320px);
+  margin: 0 auto;
+  transform: none;
+}
+
+html[data-pdf-export] .hero {
+  min-height: 0;
+  padding-top: 36px;
+}
+
+html[data-pdf-export] .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+html[data-pdf-export] .accordion-panel {
+  grid-template-rows: 1fr;
+  transition: none;
+}
+
+html[data-pdf-export] .accordion-panel-inner {
+  overflow: visible;
+}
+
+html[data-pdf-export] .project-accordion .project-summary {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+html[data-pdf-export] .project-accordion .project-chevron,
+html[data-pdf-export] .skill-accordion .skill-toggle-meta svg {
+  transform: rotate(180deg);
+}
+
+html[data-pdf-export] .project-accordion .project-chevron {
+  color: var(--ink);
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+html[data-pdf-export] .project-accordion,
+html[data-pdf-export] .skill-accordion,
+html[data-pdf-export] .timeline-item,
+html[data-pdf-export] .contact-form {
+  break-inside: avoid;
+  page-break-inside: avoid;
 }

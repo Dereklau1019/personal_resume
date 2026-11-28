@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -17,8 +17,8 @@ import {
   Menu,
   MousePointer2,
   Network,
+  MessageCircle,
   Search,
-  Send,
   ServerCog,
   Sparkles,
   Terminal,
@@ -121,9 +121,6 @@ const slugify = (value: string) =>
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
-  const [formState, setFormState] = useState<"idle" | "sending" | "sent">(
-    "idle",
-  );
   const [projectQuery, setProjectQuery] = useState("");
   const [activeSector, setActiveSector] = useState("All");
   const [openProject, setOpenProject] = useState<string | null>(null);
@@ -191,12 +188,6 @@ function App() {
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [isMenuOpen]);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setFormState("sending");
-    window.setTimeout(() => setFormState("sent"), 650);
-  };
 
   const normalizedQuery = projectQuery.trim().toLowerCase();
   const visibleProjects = useMemo(
@@ -892,67 +883,30 @@ function App() {
                 </a>
               </div>
             </div>
-            <form
-              className="contact-form reveal reveal-delay-1"
-              onSubmit={handleSubmit}
-            >
-              <div className="form-row">
-                <label htmlFor="name">Your name</label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="Jane Smith"
-                  required
-                />
-              </div>
-              <div className="form-row">
-                <label htmlFor="email">Email address</label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="jane@company.com"
-                  required
-                />
-              </div>
-              <div className="form-row">
-                <label htmlFor="message">Tell me a little about it</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={4}
-                  placeholder="A new product, an old problem..."
-                  required
-                />
-              </div>
-              <button
-                className="button button-primary form-button"
-                type="submit"
-                disabled={formState === "sending" || formState === "sent"}
+            <div className="contact-form contact-whatsapp reveal reveal-delay-1">
+              <p className="whatsapp-kicker">WhatsApp</p>
+              <a
+                className="whatsapp-number"
+                href="https://wa.me/85263899598"
+                target="_blank"
+                rel="noreferrer"
               >
-                {formState === "sent" ? (
-                  <>
-                    <Check size={17} />
-                    <span>Message ready to send</span>
-                  </>
-                ) : formState === "sending" ? (
-                  <>
-                    <span>Preparing...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Send message</span>
-                    <Send size={16} />{" "}
-                  </>
-                )}
-              </button>
-              <p className="form-status" aria-live="polite">
-                {formState === "sent"
-                  ? "Thanks. Please use the email link above to complete the conversation."
-                  : "I usually reply within 1-2 working days."}
+                Whatsapp :63899598
+              </a>
+              <p className="whatsapp-copy">
+                Message me directly on WhatsApp. I usually reply within 1-2
+                working days.
               </p>
-            </form>
+              <a
+                className="button button-primary form-button"
+                href="https://wa.me/85263899598"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>Chat on WhatsApp</span>
+                <MessageCircle size={16} />
+              </a>
+            </div>
           </div>
         </section>
       </main>

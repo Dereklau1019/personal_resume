@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "export:pdf": "node scripts/export-site-pdf.mjs"
   },
   "dependencies": {
     "animejs": "^3.2.2",
